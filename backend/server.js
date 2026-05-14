@@ -120,10 +120,12 @@ app.get('/api/rfcs/:uuid', async (req, res) => {
 app.post('/api/rfcs', requireRole(['SOLICITANTE', 'ADMIN']), async (req, res) => {
   try {
     const {
-      titulo, solicitante, departamento, tipo_cambio, prioridad, descripcion
+      titulo, solicitante, departamento, tipo_cambio, prioridad, descripcion,
+      proyecto, razon_cambio, servicios_afectados, impacto_estimado,
+      riesgos_identificados, plan_implementacion, plan_backout
     } = req.body;
 
-    if (!titulo || !solicitante || !tipo_cambio || !prioridad || !descripcion) {
+    if (!titulo || !solicitante || !prioridad || !descripcion) {
       return res.status(400).json({ error: 'Campos obligatorios incompletos en Sección 1.' });
     }
 
@@ -147,7 +149,7 @@ app.post('/api/rfcs', requireRole(['SOLICITANTE', 'ADMIN']), async (req, res) =>
         )`;
 
     await run(insertSql, [
-      id, uuid, titulo, proyecto || '', solicitante, departamento || '', tipo_cambio, prioridad, 
+      id, uuid, titulo, proyecto || '', solicitante, departamento || '', tipo_cambio || 'Normal', prioridad, 
       razon_cambio || '', descripcion, servicios_afectados || '', impacto_estimado || '', 
       riesgos_identificados || '', plan_implementacion || '', plan_backout || ''
     ]);
