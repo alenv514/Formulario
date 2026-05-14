@@ -48,7 +48,10 @@ const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body;
-    const user = await get('SELECT id, username, role, nombre FROM users WHERE username = ? AND password = ?', [username, password]);
+    const loginSql = isPostgres 
+      ? 'SELECT id, username, role, nombre FROM users WHERE username = $1 AND password = $2'
+      : 'SELECT id, username, role, nombre FROM users WHERE username = ? AND password = ?';
+    const user = await get(loginSql, [username, password]);
     
     if (user) {
       res.json({ success: true, user });
@@ -127,14 +130,27 @@ app.post('/api/rfcs', requireRole(['SOLICITANTE', 'ADMIN']), async (req, res) =>
     const uuid = uuidv4();
     const id   = await generateRfcId();
 
-    const sql = `
-      INSERT INTO rfcs (
-        id, uuid, titulo, solicitante, departamento, tipo_cambio, prioridad, descripcion,
-        fase_actual, estado_id
-      ) VALUES (${isPostgres ? '$1, $2, $3, $4, $5, $6, $7, $8' : '?, ?, ?, ?, ?, ?, ?, ?'}, 2, 2)
-    `;
-    await run(sql, [id, uuid, titulo, solicitante, departamento || '', tipo_cambio, prioridad, descripcion]);
+    const insertSql = isPostgres
+      ? `INSERT INTO rfcs (
+          id, uuid, titulo, proyecto, solicitante, departamento, tipo_cambio, prioridad,
+          razon_cambio, descripcion, servicios_afectados, impacto_estimado, riesgos_identificados,
+          plan_implementacion, plan_backout, fase_actual, estado_id
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 1, 1
+        )`
+      : `INSERT INTO rfcs (
+          id, uuid, titulo, proyecto, solicitante, departamento, tipo_cambio, prioridad,
+          razon_cambio, descripcion, servicios_afectados, impacto_estimado, riesgos_identificados,
+          plan_implementacion, plan_backout, fase_actual, estado_id
+        ) VALUES (
+          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1
+        )`;
 
+    await run(insertSql, [
+      id, uuid, titulo, proyecto || '', solicitante, departamento || '', tipo_cambio, prioridad, 
+      razon_cambio || '', descripcion, servicios_afectados || '', impacto_estimado || '', 
+      riesgos_identificados || '', plan_implementacion || '', plan_backout || ''
+    ]);
     const rfc = await get(`SELECT * FROM rfcs WHERE uuid = ${isPostgres ? '$1' : '?'}`, [uuid]);
     res.status(201).json({ success: true, data: rfc, message: `RFC ${id} creado y enviado a Análisis Técnico.` });
   } catch (err) {
