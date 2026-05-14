@@ -1,0 +1,19 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+
+# Dependencies and build
+node_modules/
+dist/
+dist-ssr/
+
+# Temporary files
+*.log
+backend/uploads/
+.DS_Store
