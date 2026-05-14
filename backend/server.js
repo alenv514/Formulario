@@ -138,14 +138,14 @@ app.post('/api/rfcs', requireRole(['SOLICITANTE', 'ADMIN']), async (req, res) =>
           razon_cambio, descripcion, servicios_afectados, impacto_estimado, riesgos_identificados,
           plan_implementacion, plan_backout, fase_actual, estado_id
         ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 1, 1
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 2, 2
         )`
       : `INSERT INTO rfcs (
           id, uuid, titulo, proyecto, solicitante, departamento, tipo_cambio, prioridad,
           razon_cambio, descripcion, servicios_afectados, impacto_estimado, riesgos_identificados,
           plan_implementacion, plan_backout, fase_actual, estado_id
         ) VALUES (
-          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1
+          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 2, 2
         )`;
 
     await run(insertSql, [
