@@ -11,7 +11,7 @@ const EMPTY = {
 };
 
 export default function SeccionRegistro({ onCreated }) {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const [form, setForm]     = useState({
     ...EMPTY,
     solicitante: user?.nombre || '',
@@ -50,15 +50,22 @@ export default function SeccionRegistro({ onCreated }) {
     }
   };
 
-  const orangeBorder = { borderColor: '#f97316', borderWidth: '2px' };
+  const isReadOnly = role !== 'SOLICITANTE' && role !== 'ADMIN';
+  const orangeBorder = { 
+    borderColor: '#f97316', 
+    borderWidth: '2px',
+    boxShadow: isReadOnly ? 'none' : '0 0 10px rgba(249, 115, 22, 0.1)'
+  };
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 animate-fade-in">
-      <div className="alert bg-orange-950/20 border-orange-500/30 text-orange-200">
+      <div className={`alert ${isReadOnly ? 'bg-white/5 border-white/10' : 'bg-orange-950/20 border-orange-500/30 text-orange-200'}`}>
         <InfoIcon size={16} className="flex-shrink-0 mt-0.5" />
         <span>
-          <strong>Vista del Solicitante:</strong> Complete la información básica de su requerimiento. 
-          Al guardar, pasará a Análisis Técnico.
+          <strong>{isReadOnly ? 'Vista de Consulta:' : 'Vista del Solicitante:'}</strong> 
+          {isReadOnly 
+            ? ' Estás viendo los detalles del negocio. Estos campos no son editables por el equipo técnico.' 
+            : ' Complete la información básica de su requerimiento. Al guardar, pasará a Análisis Técnico.'}
         </span>
       </div>
 
@@ -67,8 +74,9 @@ export default function SeccionRegistro({ onCreated }) {
         <div className="form-group md:col-span-2">
           <label className="form-label">¿Qué cambio o mejora necesitas? <span className="required">*</span></label>
           <input
-            className={`form-input ${errors.titulo ? 'error' : ''}`}
+            className={`form-input ${errors.titulo ? 'error' : ''} ${isReadOnly ? 'opacity-60 pointer-events-none' : ''}`}
             style={orangeBorder}
+            readOnly={isReadOnly}
             placeholder="Ej: Necesito acceso al módulo de reportes de buses"
             value={form.titulo}
             onChange={(e) => set('titulo', e.target.value)}
@@ -81,8 +89,9 @@ export default function SeccionRegistro({ onCreated }) {
         <div className="form-group">
           <label className="form-label">Tu Nombre <span className="required">*</span></label>
           <input
-            className={`form-input ${errors.solicitante ? 'error' : ''}`}
+            className={`form-input ${errors.solicitante ? 'error' : ''} ${isReadOnly ? 'opacity-60 pointer-events-none' : ''}`}
             style={orangeBorder}
+            readOnly={isReadOnly}
             placeholder="Escribe tu nombre completo"
             value={form.solicitante}
             onChange={(e) => set('solicitante', e.target.value)}
@@ -94,8 +103,9 @@ export default function SeccionRegistro({ onCreated }) {
         <div className="form-group">
           <label className="form-label">Departamento <span className="required">*</span></label>
           <input
-            className={`form-input ${errors.departamento ? 'error' : ''}`}
+            className={`form-input ${errors.departamento ? 'error' : ''} ${isReadOnly ? 'opacity-60 pointer-events-none' : ''}`}
             style={orangeBorder}
+            readOnly={isReadOnly}
             placeholder="Ej: Contabilidad, IT, Operaciones"
             value={form.departamento}
             onChange={(e) => set('departamento', e.target.value)}
@@ -107,8 +117,9 @@ export default function SeccionRegistro({ onCreated }) {
         <div className="form-group">
           <label className="form-label">Prioridad Sugerida <span className="required">*</span></label>
           <select
-            className="form-select"
+            className={`form-select ${isReadOnly ? 'opacity-60 pointer-events-none' : ''}`}
             style={orangeBorder}
+            disabled={isReadOnly}
             value={form.prioridad}
             onChange={(e) => set('prioridad', e.target.value)}
           >
@@ -120,9 +131,10 @@ export default function SeccionRegistro({ onCreated }) {
         <div className="form-group md:col-span-2">
           <label className="form-label">Descripción funcional (Justificación) <span className="required">*</span></label>
           <textarea
-            className={`form-textarea ${errors.descripcion ? 'error' : ''}`}
+            className={`form-textarea ${errors.descripcion ? 'error' : ''} ${isReadOnly ? 'opacity-60 pointer-events-none' : ''}`}
             style={orangeBorder}
-            placeholder="Explica detalladamente por qué necesitas este cambio y qué esperas lograr..."
+            readOnly={isReadOnly}
+            placeholder="Explica detalladamente por qué necesitas este cambio..."
             rows={4}
             value={form.descripcion}
             onChange={(e) => set('descripcion', e.target.value)}
@@ -131,17 +143,19 @@ export default function SeccionRegistro({ onCreated }) {
         </div>
       </div>
 
-      <div className="flex justify-end mt-2">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          style={{ '--phase-color': '#f97316' }}
-          disabled={saving}
-        >
-          <SendIcon size={15} />
-          {saving ? 'Enviando...' : 'Enviar Solicitud'}
-        </button>
-      </div>
+      {!isReadOnly && (
+        <div className="flex justify-end mt-2">
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ '--phase-color': '#f97316' }}
+            disabled={saving}
+          >
+            <SendIcon size={15} />
+            {saving ? 'Enviando...' : 'Enviar Solicitud'}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

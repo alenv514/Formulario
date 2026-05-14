@@ -49,7 +49,13 @@ export default function SeccionPlanificacion({ rfc, onUpdated }) {
     }
   };
 
-  const blueBorder = { borderColor: '#3b82f6', borderWidth: '2px' };
+
+
+  const blueBorder = { 
+    borderColor: '#3b82f6', 
+    borderWidth: '2px',
+    boxShadow: !isProgrammer ? 'none' : '0 0 10px rgba(59, 130, 246, 0.1)'
+  };
   const orangeBorder = { borderColor: '#f97316', opacity: 0.7 };
 
   return (
@@ -86,9 +92,9 @@ export default function SeccionPlanificacion({ rfc, onUpdated }) {
         </h3>
 
         <div className="form-group">
-          <label className="form-label">Análisis de Impacto <span className="required">*</span></label>
+          <label className="form-label text-blue-300">Análisis de Impacto <span className="required">*</span></label>
           <textarea
-            className={`form-textarea ${errors.analisis_impacto ? 'error' : ''}`}
+            className={`form-textarea ${errors.analisis_impacto ? 'error' : ''} ${!isProgrammer ? 'opacity-60 pointer-events-none' : ''}`}
             style={blueBorder}
             rows={3}
             value={form.analisis_impacto}
@@ -100,9 +106,9 @@ export default function SeccionPlanificacion({ rfc, onUpdated }) {
         </div>
 
         <div className="form-group">
-          <label className="form-label">Plan de Rollout <span className="required">*</span></label>
+          <label className="form-label text-blue-300">Plan de Rollout <span className="required">*</span></label>
           <textarea
-            className={`form-textarea ${errors.plan_rollout ? 'error' : ''}`}
+            className={`form-textarea ${errors.plan_rollout ? 'error' : ''} ${!isProgrammer ? 'opacity-60 pointer-events-none' : ''}`}
             style={blueBorder}
             rows={3}
             value={form.plan_rollout}
@@ -114,10 +120,13 @@ export default function SeccionPlanificacion({ rfc, onUpdated }) {
         </div>
 
         <div className="form-group">
-          <label className="form-label text-red-400">Plan de Backout (Obligatorio) <span className="required">*</span></label>
+          <label className="form-label text-red-400 font-bold">Plan de Backout (Obligatorio) <span className="required">*</span></label>
           <textarea
-            className={`form-textarea ${errors.plan_backout ? 'error' : ''}`}
-            style={{ ...blueBorder, borderColor: form.plan_backout.length >= 20 ? '#10b981' : '#ef4444' }}
+            className={`form-textarea ${errors.plan_backout ? 'error' : ''} ${!isProgrammer ? 'opacity-60 pointer-events-none' : ''}`}
+            style={{ 
+              ...blueBorder, 
+              borderColor: form.plan_backout.length >= 20 ? '#10b981' : '#ef4444' 
+            }}
             rows={3}
             value={form.plan_backout}
             onChange={(e) => set('plan_backout', e.target.value)}
@@ -125,18 +134,18 @@ export default function SeccionPlanificacion({ rfc, onUpdated }) {
             placeholder="Cómo revertir el cambio si falla (mínimo 20 caracteres)..."
           />
           <div className="flex justify-between items-center mt-1">
-            <span className="text-[10px] text-white/40">Mínimo 20 caracteres requeridos.</span>
+            <span className="text-[10px] text-white/40">Se requiere un plan detallado para emergencias.</span>
             <span className={`text-[10px] font-bold ${form.plan_backout.length >= 20 ? 'text-green-400' : 'text-red-400'}`}>
-              {form.plan_backout.length} caracteres
+              {form.plan_backout.length}/20 caracteres
             </span>
           </div>
           {errors.plan_backout && <span className="error-msg">{errors.plan_backout}</span>}
         </div>
 
         <div className="form-group">
-          <label className="form-label">Recursos y Herramientas <span className="required">*</span></label>
+          <label className="form-label text-blue-300">Recursos y Herramientas <span className="required">*</span></label>
           <textarea
-            className={`form-textarea ${errors.recursos ? 'error' : ''}`}
+            className={`form-textarea ${errors.recursos ? 'error' : ''} ${!isProgrammer ? 'opacity-60 pointer-events-none' : ''}`}
             style={blueBorder}
             rows={2}
             value={form.recursos}
